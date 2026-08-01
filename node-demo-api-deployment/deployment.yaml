@@ -1,0 +1,31 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout #Deployment
+metadata:
+  name: node-demo-api
+spec:
+  selector:
+    matchLabels:
+      app: node-demo-api
+  replicas: 2
+  template:
+    metadata:
+      labels:
+        app: node-demo-api
+    spec:
+      containers:
+        - name: node-demo-api
+          image: docker.io/hazemfelhi/node-demo-api:v1
+          ports:
+            - containerPort: 3000
+  strategy:
+    canary:
+      steps:
+      - setWeight: 20
+      - pause: {}
+      - setWeight: 40
+      - pause: {duration: 10}
+      - setWeight: 60
+      - pause: {duration: 10}
+      - setWeight: 80
+      - pause: {duration: 10}
+  revisionHistoryLimit: 2
